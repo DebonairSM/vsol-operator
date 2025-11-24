@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 
 using System.Windows.Forms;
 
+using DesktopCursorCopilot.Domain;
+
 
 
 namespace DesktopCursorCopilot.Services;
@@ -20,11 +22,13 @@ public class HotkeyService : NativeWindow, IDisposable
 
 
 
+    private const uint MOD_ALT = 0x0001;
+
     private const uint MOD_CONTROL = 0x0002;
 
     private const uint MOD_SHIFT = 0x0004;
 
-    private const uint VK_SPACE = 0x20;
+    private const uint MOD_WIN = 0x0008;
 
 
 
@@ -37,6 +41,14 @@ public class HotkeyService : NativeWindow, IDisposable
     [DllImport("user32.dll")]
 
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+
+
+    private bool _isRegistered = false;
+
+    private HotkeyModifiers _currentModifiers;
+
+    private Keys _currentKey;
 
 
 
@@ -54,21 +66,29 @@ public class HotkeyService : NativeWindow, IDisposable
 
 
 
-    public void Register()
+    public void Register(HotkeyModifiers modifiers, Keys key)
 
     {
 
-        bool registered = RegisterHotKey(
+        // Unregister existing hotkey if registered
 
-            Handle,
+        if (_isRegistered)
 
-            HOTKEY_ID,
+        {
 
-            MOD_CONTROL | MOD_SHIFT,
+            Unregister();
 
-            VK_SPACE
+        }
 
-        );
+
+
+        uint modFlags = ConvertModifiers(modifiers);
+
+        uint vk = (uint)key;
+
+
+
+        bool registered = RegisterHotKey(Handle, HOTKEY_ID, modFlags, vk);
 
 
 
@@ -76,9 +96,17 @@ public class HotkeyService : NativeWindow, IDisposable
 
         {
 
-            throw new InvalidOperationException("Unable to register global hotkey Ctrl + Shift + Space.");
+            throw new InvalidOperationException($"Unable to register global hotkey {GetHotkeyString(modifiers, key)}. It may be in use by another application.");
 
         }
+
+
+
+        _isRegistered = true;
+
+        _currentModifiers = modifiers;
+
+        _currentKey = key;
 
     }
 
@@ -88,7 +116,57 @@ public class HotkeyService : NativeWindow, IDisposable
 
     {
 
-        UnregisterHotKey(Handle, HOTKEY_ID);
+        if (_isRegistered)
+
+        {
+
+            UnregisterHotKey(Handle, HOTKEY_ID);
+
+            _isRegistered = false;
+
+        }
+
+    }
+
+
+
+    private uint ConvertModifiers(HotkeyModifiers modifiers)
+
+    {
+
+        uint result = 0;
+
+        if ((modifiers & HotkeyModifiers.Alt) != 0) result |= MOD_ALT;
+
+        if ((modifiers & HotkeyModifiers.Control) != 0) result |= MOD_CONTROL;
+
+        if ((modifiers & HotkeyModifiers.Shift) != 0) result |= MOD_SHIFT;
+
+        if ((modifiers & HotkeyModifiers.Win) != 0) result |= MOD_WIN;
+
+        return result;
+
+    }
+
+
+
+    private string GetHotkeyString(HotkeyModifiers modifiers, Keys key)
+
+    {
+
+        var parts = new System.Collections.Generic.List<string>();
+
+        if ((modifiers & HotkeyModifiers.Control) != 0) parts.Add("Ctrl");
+
+        if ((modifiers & HotkeyModifiers.Alt) != 0) parts.Add("Alt");
+
+        if ((modifiers & HotkeyModifiers.Shift) != 0) parts.Add("Shift");
+
+        if ((modifiers & HotkeyModifiers.Win) != 0) parts.Add("Win");
+
+        parts.Add(key.ToString());
+
+        return string.Join(" + ", parts);
 
     }
 

@@ -16,7 +16,7 @@ namespace DesktopCursorCopilot.Services;
 
 
 
-public class OpenAIService
+public class OpenAIService : IAIService
 
 {
 

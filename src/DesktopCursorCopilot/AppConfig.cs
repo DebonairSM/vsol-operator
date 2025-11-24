@@ -1,5 +1,7 @@
 using System;
 
+using DesktopCursorCopilot.Services;
+
 
 
 namespace DesktopCursorCopilot;
@@ -10,17 +12,57 @@ public static class AppConfig
 
 {
 
-    // Model must support image input
+    private static SettingsService? _settingsService;
 
-    public static string OpenAIModel => "gpt-4o-mini";
+    private static Domain.AppSettings? _settings;
 
 
 
-    // If not set in code, the app will try environment variable OPENAI_API_KEY
+    public static void Initialize(SettingsService settingsService)
 
-    public static string? OpenAIApiKey =>
+    {
 
-        Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+        _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+
+        _settings = _settingsService.GetSettings();
+
+    }
+
+
+
+    public static string OpenAIModel => _settings?.OpenAIModel ?? "gpt-4o-mini";
+
+
+
+    public static string? OpenAIApiKey
+
+    {
+
+        get
+
+        {
+
+            // Environment variable override takes precedence
+
+            var envKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+
+            if (!string.IsNullOrWhiteSpace(envKey))
+
+            {
+
+                return envKey;
+
+            }
+
+            return _settings?.OpenAIApiKey;
+
+        }
+
+    }
+
+
+
+    public static Domain.AppSettings? Settings => _settings;
 
 }
 

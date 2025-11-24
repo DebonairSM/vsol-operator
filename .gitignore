@@ -6,31 +6,6 @@
 *.user
 *.userosscache
 *.sln.docstates
-
-# Build results
-[Dd]ebug/
-[Dd]ebugPublic/
-[Rr]elease/
-[Rr]eleases/
-x64/
-x86/
-[Aa][Rr][Mm]/
-[Aa][Rr][Mm]64/
-bld/
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-
-# Visual Studio cache/options directory
-.vs/
-
-# Visual Studio Code
-.vscode/
-
-# Rider
-.idea/
-
-# User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
 # Build results
@@ -49,9 +24,21 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
+# Visual Studio cache/options directory
+.vs/
+
+# Visual Studio Code
+.vscode/
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
 # .NET Core
 project.lock.json
 project.fragment.lock.json
+project.assets.json
+project.nuget.cache
 artifacts/
 
 # NuGet Packages
@@ -61,6 +48,29 @@ artifacts/
 !**/packages/build/
 *.nuget.props
 *.nuget.targets
+*.nuget.g.props
+*.nuget.g.targets
+*.nuget.dgspec.json
+
+# Build artifacts
+*.deps.json
+*.runtimeconfig.json
+*.pdb
+apphost.exe
+*.exe
+*.dll
+*.cache
+*.assets.cache
+*.AssemblyInfo.cs
+*.GlobalUsings.g.cs
+*.GeneratedMSBuildEditorConfig.editorconfig
+*.genruntimeconfig.cache
+*.csproj.AssemblyReference.cache
+*.csproj.CoreCompileInputs.cache
+*.csproj.FileListAbsolute.txt
+*.Up2Date
+ref/
+refint/
 
 # MSTest test Results
 [Tt]est[Rr]esult*/
@@ -76,7 +86,12 @@ coverage*.json
 coverage*.xml
 coverage*.info
 
-# JetBrains Rider
-.idea/
-*.sln.iml
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
 
